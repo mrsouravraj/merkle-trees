@@ -1,14 +1,9 @@
-## Merkle Trees in Python
+# Advanced Algorithms Every Senior Developer Must Know: Part 1 — Merkle Trees
 
-This repository provides a clear, readable implementation of a Merkle Tree in Python with:
+🧠 TL;DR: Merkle Trees are powerful cryptographic data structures that enable efficient and secure verification of large data sets by hashing data in a binary tree form. They provide logarithmic-time proof generation and verification, making them essential in blockchain systems like Bitcoin, distributed databases such as Cassandra, version control systems like Git, and peer-to-peer content networks such as IPFS. This repository contains production-ready Python implementations, real-world use cases, and design patterns matching the Medium article.
+Link - https://medium.com/@mr.sourav.raj/advanced-algorithms-every-senior-developer-must-know-part-1-merkle-trees-c7337f990607
 
-- Building Merkle roots from arbitrary leaves
-- Generating inclusion proofs (Merkle proofs)
-- Verifying proofs independently
-- Support for odd-leaf duplication (Bitcoin-style)
-- Pluggable hash functions (e.g., SHA-256, SHA-1, double SHA-256)
-
-### Contents
+## Repository Structure
 
 ```
 merkle-trees/
@@ -28,64 +23,46 @@ merkle-trees/
     └── distributed_merkle.png
 ```
 
-### Quick Start
-
-Requirements: Python 3.8+
-
-Build a Merkle tree and verify a proof:
+## Installation
 
 ```bash
-python3 examples/demo.py
+git clone https://github.com/mrsouravraj/merkle-trees.git
+cd merkle-trees
+pip install -r requirements.txt  # if needed
 ```
 
-Run unit tests (uses Python's built-in unittest):
+## Usage
 
-```bash
-python3 -m unittest -v
-```
-
-### Usage
+### Core Implementation
 
 ```python
-from merkle_tree import MerkleTree, sha256
+from merkle_tree import MerkleTree, SHA256Hash
 
-leaves = [b"a", b"b", b"c", b"d"]
-tree = MerkleTree.from_bytes(leaves, hash_function=sha256)
-root = tree.root_hex()
+# Build a tree
+data_blocks = ["tx1", "tx2", "tx3", "tx4"]
+tree = MerkleTree()
+tree.add_data(data_blocks)
+print("Merkle Root:", tree.get_root_hash())
 
-index = 2  # leaf 'c'
-proof = tree.get_proof(index)
-assert MerkleTree.verify_proof(b"c", proof, tree.root, hash_function=sha256)
+# Generate and verify proof
+proof = tree.generate_proof(2)
+is_valid = tree.verify_proof("tx3", 2, proof)
+print("Proof valid?", is_valid)
 ```
-
-### Hash Functions
-
-- Default: SHA-256 (`sha256`)
-- Provide any callable that maps bytes -> bytes. Examples in `examples/` include SHA-1 and Bitcoin-style double SHA-256.
-
-### Images
-
-Illustrations are referenced from the `images/` folder:
-
-- `images/merkle_structure.png`
-- `images/merkle_proof_steps.png`
-- `images/bitcoin_merkle_use.png`
-- `images/distributed_merkle.png`
-
-These are placeholder files here; replace with your own diagrams if needed.
 
 ### Examples
 
-- `examples/demo.py`: Basics of building a tree and verifying proofs
-- `examples/blockchain.py`: Simulated SPV verification using double SHA-256
-- `examples/git_use_case.py`: Verifying a commit is included using SHA-1-based tree
-- `examples/cassandra.py`: Demonstrates distributed reconciliation via Merkle roots
+- **demo.py**: Interactive demonstration of building and printing the tree.
+- **blockchain.py**: SPV wallet transaction verification example.
+- **git_use_case.py**: Git commit Merkle root and proof verification.
+- **cassandra.py**: Replica synchronization via Merkle trees.
 
-### Notes
+## Testing
 
-- Odd number of nodes per level duplicates the last node (Bitcoin-compatible). This behavior can be changed by modifying the `duplicate_odd` flag when constructing `MerkleTree`.
-- Leaves are hashed on insertion by default. If you already have pre-hashed leaves, you can set `prehashed=True`.
+```bash
+pytest tests/test_merkle.py
+```
 
+## License
 
-
-# merkle-trees
+MIT License
